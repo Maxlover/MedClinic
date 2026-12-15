@@ -1,0 +1,721 @@
+:global(body) {
+  margin: 0;
+}
+
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 38px;
+  background:
+    radial-gradient(ellipse at 10% 12%, rgba(201, 224, 206, 0.3), transparent 34%),
+    #f2f5f0;
+  color: #233832;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1.04fr 0.96fr;
+  width: min(100%, 1240px);
+  min-height: min(790px, calc(100dvh - 76px));
+  overflow: hidden;
+  border: 1px solid rgba(31, 69, 58, 0.08);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 24px 80px rgba(32, 58, 47, 0.11), 0 3px 12px rgba(32, 58, 47, 0.04);
+}
+
+.welcomePanel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 690px;
+  overflow: hidden;
+  padding: 40px 48px 27px;
+  background:
+    linear-gradient(147deg, rgba(33, 89, 72, 0.28), transparent 43%),
+    #173f37;
+  color: #f5f6ef;
+}
+
+.welcomeGlow {
+  position: absolute;
+  top: 80px;
+  right: -170px;
+  width: 510px;
+  height: 510px;
+  border: 1px solid rgba(220, 236, 218, 0.08);
+  border-radius: 50%;
+  box-shadow: 0 0 0 48px rgba(220, 236, 218, 0.025), 0 0 0 96px rgba(220, 236, 218, 0.02);
+  pointer-events: none;
+}
+
+.brand {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.brandMark {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 13px;
+  object-fit: cover;
+}
+
+.brandName {
+  color: #fbfcf8;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.65px;
+}
+
+.brandName span {
+  font-weight: 400;
+}
+
+.brandDivider {
+  width: 1px;
+  height: 21px;
+  margin: 0 4px 0 7px;
+  background: rgba(235, 243, 231, 0.28);
+}
+
+.brandDescriptor {
+  color: rgba(237, 244, 233, 0.76);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.45px;
+}
+
+.welcomeContent {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 460px);
+  margin: auto auto;
+  padding: 59px 0 54px;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #bed6be;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+.eyebrowDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b6d59e;
+  box-shadow: 0 0 0 4px rgba(182, 213, 158, 0.11);
+}
+
+.welcomeContent h1 {
+  margin: 24px 0 17px;
+  color: #fafbf6;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(47px, 5.2vw, 66px);
+  font-weight: 400;
+  letter-spacing: -2.8px;
+  line-height: 1.02;
+}
+
+.welcomeContent h1 span {
+  color: #c1d9a8;
+  font-style: italic;
+}
+
+.welcomeCopy {
+  max-width: 355px;
+  margin: 0;
+  color: rgba(237, 244, 233, 0.77);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.careCard {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  width: min(100%, 390px);
+  margin-top: 44px;
+  padding: 19px 48px 19px 18px;
+  border: 1px solid rgba(234, 243, 228, 0.13);
+  border-radius: 15px;
+  background: rgba(239, 247, 234, 0.075);
+  box-shadow: 0 12px 30px rgba(6, 25, 20, 0.08);
+  backdrop-filter: blur(7px);
+}
+
+.careCardIcon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  place-items: center;
+  border-radius: 13px;
+  background: rgba(205, 227, 190, 0.12);
+  color: #c9dfb8;
+}
+
+.careCardIcon svg {
+  width: 37px;
+  height: 37px;
+}
+
+.careCardText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cardLabel {
+  margin-bottom: 2px;
+  color: #bcd5b4;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.35px;
+}
+
+.careCardText strong {
+  color: #f7f8f2;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: -0.2px;
+}
+
+.careCardText > span:last-child {
+  color: rgba(238, 244, 234, 0.62);
+  font-size: 11px;
+}
+
+.careCardBadge {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  display: grid;
+  width: 23px;
+  height: 23px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(195, 220, 176, 0.15);
+  color: #c8dfb8;
+}
+
+.careCardBadge svg {
+  width: 14px;
+  height: 14px;
+}
+
+.welcomeFooter {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: rgba(231, 241, 226, 0.64);
+  font-size: 10px;
+  letter-spacing: 0.2px;
+}
+
+.footerRule {
+  width: 29px;
+  height: 1px;
+  background: rgba(231, 241, 226, 0.3);
+}
+
+.welcomeFooter > span:last-child {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.35px;
+}
+
+.decorCircle {
+  position: absolute;
+  right: -62px;
+  bottom: 124px;
+  width: 148px;
+  height: 148px;
+  border: 1px solid rgba(215, 234, 206, 0.1);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.decorPlus {
+  position: absolute;
+  top: 40%;
+  right: 48px;
+  color: rgba(218, 237, 206, 0.17);
+  font-family: Arial, sans-serif;
+  font-size: 35px;
+  font-weight: 200;
+  pointer-events: none;
+}
+
+.formPanel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 34px 46px 25px;
+  background: #fff;
+}
+
+.formTopline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.secureNote,
+.portalTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #80928b;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  white-space: nowrap;
+}
+
+.secureNote svg {
+  width: 15px;
+  height: 15px;
+  color: #588571;
+}
+
+.portalTag {
+  padding: 7px 9px;
+  border: 1px solid #e8eee8;
+  border-radius: 5px;
+  background: #fafbf9;
+  color: #637d70;
+  font-size: 7px;
+  letter-spacing: 0.85px;
+}
+
+.formContent {
+  width: min(100%, 390px);
+  margin: auto;
+  padding: 50px 0;
+}
+
+.mobileBrand {
+  display: none;
+}
+
+.formIntro {
+  margin-bottom: 32px;
+}
+
+.formKicker {
+  margin-bottom: 13px;
+  color: #5c8871;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+.formIntro h2 {
+  margin: 0 0 9px;
+  color: #263c34;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(34px, 3.2vw, 40px);
+  font-weight: 400;
+  letter-spacing: -1.15px;
+  line-height: 1.14;
+}
+
+.formIntro p {
+  margin: 0;
+  color: #84918b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 21px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.field label {
+  color: #3b5048;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.inputWrap {
+  position: relative;
+}
+
+.inputWrap input {
+  display: block;
+  width: 100%;
+  height: 49px;
+  padding: 0 46px 0 14px;
+  border: 1px solid #e2e9e3;
+  border-radius: 8px;
+  outline: none;
+  background: #fbfcfa;
+  color: #294239;
+  font-family: inherit;
+  font-size: 12px;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.inputWrap input::placeholder {
+  color: #a7b2ac;
+}
+
+.inputWrap input:hover {
+  border-color: #cbd9ce;
+}
+
+.inputWrap input:focus {
+  border-color: #61927b;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(97, 146, 123, 0.13);
+}
+
+.inputIcon,
+.passwordToggle {
+  position: absolute;
+  top: 50%;
+  right: 13px;
+  display: grid;
+  width: 21px;
+  height: 21px;
+  padding: 0;
+  transform: translateY(-50%);
+  place-items: center;
+  color: #91a29a;
+}
+
+.inputIcon svg,
+.passwordToggle svg {
+  width: 19px;
+  height: 19px;
+}
+
+.passwordToggle {
+  right: 11px;
+  width: 32px;
+  height: 34px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+  transition: color 150ms ease, background 150ms ease;
+}
+
+.passwordToggle:hover {
+  background: #edf3ee;
+  color: #416d59;
+}
+
+.passwordToggle:focus-visible,
+.submitButton:focus-visible {
+  outline: 3px solid rgba(81, 135, 105, 0.32);
+  outline-offset: 2px;
+}
+
+.fieldHint {
+  color: #84918b;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.errorMessage {
+  margin: -5px 0 0;
+  padding: 11px 12px;
+  border: 1px solid #f0d7d2;
+  border-radius: 7px;
+  background: #fff7f5;
+  color: #a34436;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.submitButton {
+  display: flex;
+  min-height: 49px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 2px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 8px;
+  background: #285d4b;
+  box-shadow: 0 5px 12px rgba(35, 91, 70, 0.13);
+  color: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.submitButton > span:last-child {
+  margin-left: auto;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.submitButton:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #1f4d3e;
+  box-shadow: 0 8px 17px rgba(35, 91, 70, 0.2);
+}
+
+.submitButton:disabled {
+  cursor: wait;
+  opacity: 0.78;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.38);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 650ms linear infinite;
+}
+
+.formDivider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 28px 0 22px;
+  color: #a0aca5;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.15px;
+  white-space: nowrap;
+}
+
+.formDivider::before,
+.formDivider::after {
+  height: 1px;
+  flex: 1;
+  background: #edf0ec;
+  content: '';
+}
+
+.helpNote {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid #edf1ec;
+  border-radius: 9px;
+  background: #fafbf9;
+}
+
+.helpIcon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e9f1e8;
+  color: #5d8a70;
+}
+
+.helpIcon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.helpNote p {
+  margin: 0;
+  color: #85928b;
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.helpNote strong {
+  color: #50635a;
+  font-size: 10px;
+}
+
+.formFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #9aa59f;
+  font-size: 9px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 1000px) {
+  .page {
+    padding: 24px;
+  }
+
+  .layout {
+    grid-template-columns: 0.92fr 1.08fr;
+    min-height: min(760px, calc(100dvh - 48px));
+  }
+
+  .welcomePanel {
+    padding-right: 35px;
+    padding-left: 35px;
+  }
+
+  .formPanel {
+    padding-right: 34px;
+    padding-left: 34px;
+  }
+}
+
+@media (max-width: 760px) {
+  .page {
+    display: block;
+    padding: 0;
+    background: #fff;
+  }
+
+  .layout {
+    display: flex;
+    min-height: 100vh;
+    min-height: 100dvh;
+    flex-direction: column;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .welcomePanel {
+    min-height: 295px;
+    padding: 25px 28px 23px;
+  }
+
+  .welcomeGlow {
+    top: -180px;
+    right: -115px;
+    width: 390px;
+    height: 390px;
+  }
+
+  .welcomeContent {
+    width: 100%;
+    margin: 30px 0 18px;
+    padding: 0;
+  }
+
+  .welcomeContent h1 {
+    margin: 14px 0 10px;
+    font-size: clamp(37px, 8vw, 50px);
+    letter-spacing: -1.8px;
+  }
+
+  .welcomeCopy {
+    max-width: 420px;
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  .careCard,
+  .decorPlus,
+  .decorCircle {
+    display: none;
+  }
+
+  .welcomeFooter {
+    margin-top: auto;
+    font-size: 9px;
+  }
+
+  .formPanel {
+    flex: 1;
+    padding: 21px 28px 22px;
+  }
+
+  .formContent {
+    width: min(100%, 430px);
+    padding: 25px 0 32px;
+  }
+
+  .formIntro {
+    margin-bottom: 25px;
+  }
+
+  .formIntro h2 {
+    font-size: 34px;
+  }
+
+  .formDivider {
+    margin-top: 24px;
+  }
+}
+
+@media (max-width: 420px) {
+  .welcomePanel {
+    min-height: 265px;
+    padding: 20px 21px 19px;
+  }
+
+  .formPanel {
+    padding-right: 21px;
+    padding-left: 21px;
+  }
+
+  .formTopline {
+    align-items: flex-start;
+  }
+
+  .portalTag {
+    font-size: 6px;
+    letter-spacing: 0.55px;
+  }
+
+  .formFooter {
+    font-size: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+    border-top-color: rgba(255, 255, 255, 0.38);
+  }
+
+  .inputWrap input,
+  .passwordToggle,
+  .submitButton {
+    transition: none;
+  }
+}

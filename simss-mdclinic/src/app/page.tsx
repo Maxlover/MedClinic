@@ -1,69 +1,154 @@
-import Image from "next/image";
+import Image from 'next/image';
+import Link from 'next/link';
+import styles from './home.module.css';
+
+const clinicName = process.env.NEXT_PUBLIC_CLINIC_NAME?.trim() || 'SIMSS MD CLINIC';
+const clinicLogo = process.env.NEXT_PUBLIC_CLINIC_LOGO?.trim() || '/simss-md-clinic.svg';
+
+function ArrowIcon() {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function CrossIcon() {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <path d="M16 6v20M6 16h20" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function HeartIcon() {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <path d="M16 27S4.5 20.2 4.5 11.7A6.2 6.2 0 0116 8.6a6.2 6.2 0 0111.5 3.1C27.5 20.2 16 27 16 27z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+      <path d="M8 16h5l2-4 3.2 8 2.2-4H25" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function UserIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M5 20v-1.6a7 7 0 0114 0V20H5z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+    <main className={styles.page}>
+      <div className={styles.shell}>
+        <header className={styles.header}>
+          <Link className={styles.brand} href="/" aria-label={`${clinicName} home`}>
             <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+              className={styles.logo}
+              src={clinicLogo}
+              alt=""
+              width={44}
+              height={44}
+              priority
+              unoptimized
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            <span className={styles.brandName}>{clinicName}</span>
+          </Link>
+          <nav className={styles.navigation} aria-label="Main navigation">
+            <a href="#care">Our approach</a>
+            <a href="#portal">Clinic portal</a>
+            <Link className={styles.navButton} href="/login">Sign in <ArrowIcon /></Link>
+          </nav>
+        </header>
+
+        <section className={styles.hero} aria-labelledby="hero-heading">
+          <div className={styles.heroCopy}>
+            <div className={styles.eyebrow}><span /> A MORE CONNECTED CLINIC EXPERIENCE</div>
+            <h1 id="hero-heading">Care that puts <em>you</em> at the center.</h1>
+            <p className={styles.heroDescription}>
+              Thoughtful care starts with feeling heard. We’re here to make your clinic experience feel clear, personal, and connected.
+            </p>
+            <div className={styles.heroActions}>
+              <Link className={styles.primaryButton} href="/login">
+                Visit your clinic portal <ArrowIcon />
+              </Link>
+              <a className={styles.textLink} href="#care">Discover a better-connected experience</a>
+            </div>
+            <div className={styles.trustLine}>
+              <span className={styles.trustIcon}><CrossIcon /></span>
+              <span>Thoughtful care. Close to home.</span>
+              <span className={styles.trustDivider} />
+              <span className={styles.trustCaption}>HERE FOR YOUR HEALTH</span>
+            </div>
+          </div>
+
+          <div className={styles.heroArt} aria-label="Illustration of connected care and a clinic profile">
+            <div className={styles.artHalo} />
+            <div className={styles.artCross}><CrossIcon /></div>
+            <div className={styles.artRing} />
+            <div className={styles.profileCard}>
+              <div className={styles.profileCardTop}>
+                <span className={styles.profileIcon}><UserIcon /></span>
+                <span className={styles.profileStatus}><i /> SECURE PORTAL</span>
+              </div>
+              <div className={styles.profileRule} />
+              <span className={styles.profileLabel}>YOUR CARE, CONNECTED</span>
+              <strong>{clinicName}</strong>
+              <span className={styles.profileSubtext}>A simpler way to stay in touch with your clinic.</span>
+              <Link className={styles.profileLink} href="/login">Go to sign in <ArrowIcon /></Link>
+            </div>
+            <div className={styles.heartBadge}><HeartIcon /></div>
+            <div className={styles.artFootnote}><span /> PERSONAL CARE, EVERY STEP</div>
+          </div>
+        </section>
+
+        <section className={styles.careSection} id="care" aria-labelledby="care-heading">
+          <div className={styles.careHeading}>
+            <div>
+              <span className={styles.sectionEyebrow}>A LITTLE MORE REASSURANCE</span>
+              <h2 id="care-heading">Your care, made more connected.</h2>
+            </div>
+            <p>One welcoming place to stay connected with the people and information that support your care.</p>
+          </div>
+          <div className={styles.featureGrid}>
+            <article className={styles.featureCard}>
+              <span className={styles.featureIcon}><UserIcon /></span>
+              <h3>A personal experience</h3>
+              <p>Your clinic account keeps your profile and portal access together.</p>
+            </article>
+            <article className={styles.featureCard}>
+              <span className={styles.featureIcon}><HeartIcon /></span>
+              <h3>Care with consideration</h3>
+              <p>A calm, clear experience designed around the people behind every visit.</p>
+            </article>
+            <article className={styles.featureCard}>
+              <span className={styles.featureIcon}><CrossIcon /></span>
+              <h3>Connected to your clinic</h3>
+              <p>Sign in to access the clinic portal and the information available to your account.</p>
+            </article>
+          </div>
+        </section>
+
+        <section className={styles.portalBanner} id="portal">
+          <div className={styles.bannerMark}><CrossIcon /></div>
+          <div>
+            <span className={styles.bannerEyebrow}>YOUR SIMSS CLINIC PORTAL</span>
+            <h2>Everything starts with a simple sign in.</h2>
+          </div>
+          <Link className={styles.bannerButton} href="/login">Go to your portal <ArrowIcon /></Link>
+        </section>
+
+        <footer className={styles.footer}>
+          <Link className={styles.footerBrand} href="/">
+            <Image src={clinicLogo} alt="" width={28} height={28} unoptimized />
+            <span>{clinicName}</span>
+          </Link>
+          <span>Thoughtful care. Close to home.</span>
+          <span>© 2026 {clinicName}</span>
+        </footer>
+      </div>
+    </main>
   );
 }

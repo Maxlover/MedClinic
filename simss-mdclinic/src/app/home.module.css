@@ -1,0 +1,848 @@
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 86% 19%, rgba(221, 235, 216, 0.53), transparent 31%),
+    #f6f7f2;
+  color: #233b32;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.shell {
+  width: min(100% - 64px, 1180px);
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  min-height: 100px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  border-bottom: 1px solid rgba(43, 74, 59, 0.1);
+}
+
+.brand,
+.navigation,
+.navButton,
+.heroActions,
+.primaryButton,
+.trustLine,
+.profileCardTop,
+.profileStatus,
+.profileLink,
+.featureIcon,
+.portalBanner,
+.bannerButton,
+.footer,
+.footerBrand {
+  display: flex;
+  align-items: center;
+}
+
+.brand {
+  min-width: 0;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.logo {
+  width: 43px;
+  height: 43px;
+  border-radius: 14px;
+  object-fit: cover;
+  box-shadow: 0 4px 12px rgba(37, 82, 63, 0.12);
+}
+
+.brandName {
+  overflow: hidden;
+  color: #254337;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1.15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.navigation {
+  gap: clamp(18px, 3vw, 39px);
+}
+
+.navigation > a:not(.navButton) {
+  color: #6d8075;
+  font-size: 11px;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.navigation > a:not(.navButton):hover,
+.textLink:hover {
+  color: #285d4b;
+}
+
+.navButton {
+  min-height: 39px;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 15px;
+  border: 1px solid #dfe8df;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #365748;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.navButton:hover {
+  border-color: #b7cdbb;
+  background: #fff;
+}
+
+.navButton svg,
+.primaryButton svg,
+.profileLink svg,
+.bannerButton svg {
+  width: 17px;
+  height: 17px;
+}
+
+.hero {
+  display: grid;
+  min-height: 527px;
+  grid-template-columns: 1.03fr 0.97fr;
+  align-items: center;
+  gap: 40px;
+  padding: 42px 0 48px;
+}
+
+.heroCopy {
+  position: relative;
+  z-index: 1;
+  padding: 10px 0 0;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 24px;
+  color: #60806d;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.65px;
+}
+
+.eyebrow > span,
+.profileStatus i,
+.artFootnote > span {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #91b884;
+  box-shadow: 0 0 0 4px rgba(145, 184, 132, 0.14);
+}
+
+.heroCopy h1 {
+  max-width: 595px;
+  margin: 0;
+  color: #234136;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(47px, 6.1vw, 76px);
+  font-weight: 400;
+  letter-spacing: -3.2px;
+  line-height: 1.03;
+}
+
+.heroCopy h1 em {
+  color: #54836b;
+  font-weight: 400;
+}
+
+.heroDescription {
+  max-width: 455px;
+  margin: 22px 0 0;
+  color: #7a8a80;
+  font-size: 13px;
+  line-height: 1.85;
+}
+
+.heroActions {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 27px;
+}
+
+.primaryButton {
+  min-height: 48px;
+  justify-content: center;
+  gap: 23px;
+  padding: 0 18px;
+  border: 1px solid #285d4b;
+  border-radius: 7px;
+  background: #285d4b;
+  box-shadow: 0 6px 15px rgba(35, 91, 70, 0.15);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+.primaryButton:hover {
+  transform: translateY(-1px);
+  background: #1f4d3e;
+  box-shadow: 0 9px 18px rgba(35, 91, 70, 0.2);
+}
+
+.textLink {
+  color: #6d8275;
+  font-size: 10px;
+  text-decoration-color: #c1d0c4;
+  text-underline-offset: 4px;
+  transition: color 150ms ease;
+}
+
+.trustLine {
+  gap: 10px;
+  margin-top: 47px;
+  color: #73877a;
+  font-size: 10px;
+}
+
+.trustIcon {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  border: 1px solid #dce8dc;
+  border-radius: 9px;
+  background: #eef4ea;
+  color: #518064;
+}
+
+.trustIcon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.trustDivider {
+  width: 21px;
+  height: 1px;
+  margin: 0 2px;
+  background: #cbd8ce;
+}
+
+.trustCaption {
+  color: #8ca094;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+}
+
+.heroArt {
+  position: relative;
+  display: grid;
+  min-height: 410px;
+  place-items: center;
+  isolation: isolate;
+}
+
+.artHalo {
+  position: absolute;
+  z-index: -2;
+  top: 50%;
+  left: 50%;
+  width: min(35vw, 382px);
+  height: min(35vw, 382px);
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(83, 127, 97, 0.12);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(246, 249, 242, 0.2) 28%, rgba(218, 234, 213, 0.36) 29%, rgba(226, 238, 221, 0.18) 57%, transparent 58%);
+  box-shadow: 0 0 0 33px rgba(212, 229, 207, 0.18), 0 0 0 68px rgba(212, 229, 207, 0.12);
+}
+
+.artCross {
+  position: absolute;
+  top: 61px;
+  right: 48px;
+  display: grid;
+  width: 43px;
+  height: 43px;
+  place-items: center;
+  border: 1px solid rgba(79, 125, 96, 0.16);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.69);
+  box-shadow: 0 8px 24px rgba(42, 84, 58, 0.06);
+  color: #5a8b6c;
+}
+
+.artCross svg {
+  width: 25px;
+  height: 25px;
+}
+
+.artRing {
+  position: absolute;
+  z-index: -1;
+  top: 43px;
+  left: 58px;
+  width: 49px;
+  height: 49px;
+  border: 1px solid rgba(90, 137, 103, 0.23);
+  border-radius: 50%;
+}
+
+.profileCard {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 333px);
+  padding: 23px 23px 21px;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 24px 60px rgba(36, 76, 52, 0.13), 0 3px 12px rgba(36, 76, 52, 0.05);
+  transform: rotate(-2deg);
+}
+
+.profileCardTop {
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.profileIcon {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  place-items: center;
+  border-radius: 12px;
+  background: #e8f1e6;
+  color: #578468;
+}
+
+.profileIcon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.profileStatus {
+  gap: 7px;
+  color: #668271;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+}
+
+.profileStatus i {
+  width: 6px;
+  height: 6px;
+  flex-basis: 6px;
+  box-shadow: none;
+}
+
+.profileRule {
+  height: 1px;
+  margin: 19px 0;
+  background: #edf1ec;
+}
+
+.profileLabel,
+.bannerEyebrow {
+  color: #6d8d77;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.25px;
+}
+
+.profileCard > strong {
+  display: block;
+  overflow: hidden;
+  margin-top: 10px;
+  color: #28473a;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 20px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profileSubtext {
+  display: block;
+  margin-top: 6px;
+  color: #87958c;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.profileLink {
+  width: fit-content;
+  gap: 11px;
+  margin-top: 21px;
+  color: #427457;
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.profileLink:hover {
+  color: #244d3b;
+}
+
+.heartBadge {
+  position: absolute;
+  z-index: 2;
+  right: 46px;
+  bottom: 69px;
+  display: grid;
+  width: 62px;
+  height: 62px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  border-radius: 18px;
+  background: #dfeede;
+  box-shadow: 0 13px 28px rgba(40, 85, 56, 0.12);
+  color: #4b8064;
+  transform: rotate(7deg);
+}
+
+.heartBadge svg {
+  width: 35px;
+  height: 35px;
+}
+
+.artFootnote {
+  position: absolute;
+  right: 42px;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #789080;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+}
+
+.artFootnote > span {
+  width: 5px;
+  height: 5px;
+  flex-basis: 5px;
+  box-shadow: none;
+}
+
+.careSection {
+  padding: 38px 0 54px;
+  border-top: 1px solid rgba(43, 74, 59, 0.1);
+}
+
+.careHeading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 30px;
+  margin-bottom: 25px;
+}
+
+.sectionEyebrow {
+  color: #73907c;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+.careHeading h2 {
+  margin: 10px 0 0;
+  color: #2b493a;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 27px;
+  font-weight: 400;
+  letter-spacing: -0.65px;
+}
+
+.careHeading > p {
+  max-width: 360px;
+  margin: 0 0 2px;
+  color: #819087;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.featureGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.featureCard {
+  min-height: 157px;
+  padding: 19px 20px;
+  border: 1px solid #e6ece3;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.78);
+  transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+
+.featureCard:hover {
+  transform: translateY(-2px);
+  background: #fff;
+  box-shadow: 0 9px 22px rgba(37, 73, 51, 0.07);
+}
+
+.featureIcon {
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  border-radius: 11px;
+  background: #eaf2e8;
+  color: #568369;
+}
+
+.featureIcon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.featureCard h3 {
+  margin: 14px 0 6px;
+  color: #365347;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.featureCard p {
+  max-width: 290px;
+  margin: 0;
+  color: #8a9790;
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.portalBanner {
+  gap: 18px;
+  padding: 22px 27px;
+  border-radius: 12px;
+  background: #e8f0e5;
+}
+
+.bannerMark {
+  display: grid;
+  width: 43px;
+  height: 43px;
+  flex: 0 0 43px;
+  place-items: center;
+  border-radius: 13px;
+  background: #d8e8d5;
+  color: #508063;
+}
+
+.bannerMark svg {
+  width: 25px;
+  height: 25px;
+}
+
+.portalBanner > div:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+}
+
+.portalBanner h2 {
+  margin: 6px 0 0;
+  color: #345344;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 19px;
+  font-weight: 400;
+}
+
+.bannerButton {
+  min-height: 40px;
+  justify-content: center;
+  gap: 11px;
+  padding: 0 14px;
+  border-radius: 6px;
+  background: #285d4b;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 150ms ease;
+}
+
+.bannerButton:hover {
+  background: #1f4d3e;
+}
+
+.footer {
+  min-height: 78px;
+  justify-content: space-between;
+  gap: 16px;
+  color: #87958c;
+  font-size: 9px;
+}
+
+.footerBrand {
+  min-width: 0;
+  gap: 8px;
+  color: #527060;
+  font-size: 9px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.footerBrand img {
+  width: 25px;
+  height: 25px;
+  border-radius: 7px;
+}
+
+.footerBrand span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.navButton:focus-visible,
+.primaryButton:focus-visible,
+.textLink:focus-visible,
+.profileLink:focus-visible,
+.bannerButton:focus-visible,
+.brand:focus-visible,
+.footerBrand:focus-visible {
+  outline: 3px solid rgba(81, 135, 105, 0.36);
+  outline-offset: 3px;
+}
+
+@media (max-width: 850px) {
+  .shell {
+    width: min(100% - 44px, 700px);
+  }
+
+  .header {
+    min-height: 82px;
+  }
+
+  .hero {
+    min-height: auto;
+    grid-template-columns: 1fr 0.82fr;
+    gap: 15px;
+    padding: 60px 0 45px;
+  }
+
+  .heroCopy h1 {
+    font-size: clamp(43px, 7vw, 60px);
+  }
+
+  .heroArt {
+    min-height: 350px;
+  }
+
+  .profileCard {
+    padding: 18px;
+  }
+
+  .heartBadge {
+    right: 15px;
+  }
+
+  .artCross {
+    right: 17px;
+  }
+
+  .careHeading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .careHeading > p {
+    max-width: 540px;
+  }
+}
+
+@media (max-width: 600px) {
+  .shell {
+    width: min(100% - 36px, 470px);
+  }
+
+  .header {
+    min-height: 75px;
+  }
+
+  .brand {
+    gap: 9px;
+  }
+
+  .logo {
+    width: 37px;
+    height: 37px;
+    border-radius: 11px;
+  }
+
+  .brandName {
+    max-width: 155px;
+    font-size: 11px;
+    letter-spacing: 0.8px;
+  }
+
+  .navigation {
+    gap: 0;
+  }
+
+  .navigation > a:not(.navButton) {
+    display: none;
+  }
+
+  .navButton {
+    min-height: 36px;
+    gap: 7px;
+    padding: 0 10px;
+    font-size: 10px;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 17px;
+    padding: 48px 0 32px;
+  }
+
+  .heroCopy {
+    padding: 0;
+  }
+
+  .eyebrow {
+    margin-bottom: 19px;
+    font-size: 8px;
+    letter-spacing: 1.25px;
+  }
+
+  .heroCopy h1 {
+    max-width: 470px;
+    font-size: clamp(43px, 11vw, 57px);
+    letter-spacing: -2px;
+  }
+
+  .heroDescription {
+    margin-top: 16px;
+    font-size: 12px;
+  }
+
+  .heroActions {
+    margin-top: 21px;
+  }
+
+  .trustLine {
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+
+  .heroArt {
+    min-height: 306px;
+    margin: -4px 0 0;
+  }
+
+  .artHalo {
+    width: min(72vw, 320px);
+    height: min(72vw, 320px);
+  }
+
+  .profileCard {
+    width: min(82%, 310px);
+  }
+
+  .artCross {
+    top: 24px;
+    right: 10px;
+  }
+
+  .artRing {
+    top: 17px;
+    left: 20px;
+  }
+
+  .heartBadge {
+    right: max(10px, 7%);
+    bottom: 45px;
+    width: 53px;
+    height: 53px;
+    border-radius: 16px;
+  }
+
+  .heartBadge svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .artFootnote {
+    right: 15px;
+    bottom: 0;
+  }
+
+  .careSection {
+    padding: 29px 0 34px;
+  }
+
+  .careHeading h2 {
+    font-size: 24px;
+  }
+
+  .featureGrid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .featureCard {
+    min-height: 0;
+    padding: 16px;
+  }
+
+  .featureCard h3 {
+    margin-top: 11px;
+  }
+
+  .portalBanner {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 13px;
+    padding: 18px;
+  }
+
+  .portalBanner > div:nth-child(2) {
+    flex-basis: calc(100% - 60px);
+  }
+
+  .portalBanner h2 {
+    font-size: 17px;
+    line-height: 1.35;
+  }
+
+  .bannerButton {
+    margin-left: 56px;
+  }
+
+  .footer {
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    gap: 9px;
+    padding: 17px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navigation a,
+  .navButton,
+  .primaryButton,
+  .textLink,
+  .profileLink,
+  .featureCard,
+  .bannerButton {
+    transition: none;
+  }
+}
