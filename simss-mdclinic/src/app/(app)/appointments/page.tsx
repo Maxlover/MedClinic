@@ -27,6 +27,7 @@ interface ScheduleRow {
 interface AppointmentRow {
   AppointmentID: string;
   AppointmentNo: string;
+  AppointmentDate: string;
   StartTime: string | null;
   StatusCode: string;
   ReasonForVisit: string | null;
@@ -43,6 +44,20 @@ const EMPTY_FORM = {
   reasonForVisit: '',
 };
 
+/* A time(7) arrives epoch-anchored, so slicing the string returns the year
+   rather than the clock. Take the time portion wherever it sits. */
+function formatTime(value: string): string {
+  const match = value.match(/(\d{2}):(\d{2})/);
+  if (match) return `${match[1]}:${match[2]}`;
+
+  const d = new Date(value);
+  return Number.isNaN(d.getTime())
+    ? '—'
+    : d.toLocaleTimeString('en-PH', {
+        hour: '2-digit', minute: '2-digit', hour12: false,
+      });
+}
+
 export default function AppointmentsPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
@@ -55,9 +70,13 @@ export default function AppointmentsPage() {
   const [scheduleLoading, setScheduleLoading] = useState(false);
   const [scheduleError, setScheduleError] = useState<string | null>(null);
   const [form, setForm] = useState({ ...EMPTY_FORM });
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [dateFilter, setDateFilter] = useState('');
   const [hasSpecificTime, setHasSpecificTime] = useState(true);
   const [busy, setBusy] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [checkingInId, setCheckingInId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const scheduleRequestId = useRef(0);
@@ -127,15 +146,40 @@ export default function AppointmentsPage() {
         });
     };
 
-  const scheduledPhysicians = scheduleDate === form.appointmentDate
-    ? physicians.filter((physician) => scheduleRows.some((row) => {
-        if (row.PhysicianID) return row.PhysicianID === physician.PhysicianID;
-        const sameName = row.PhysicianName.trim().toLowerCase() === physician.FullName.trim().toLowerCase();
-        const sameSpecialization = !row.SpecializationName
-          || row.SpecializationName.trim().toLowerCase() === (physician.SpecializationName ?? '').trim().toLowerCase();
-        return sameName && sameSpecialization;
-      }))
-    : [];
+  /* Narrow to physicians working that date when the schedule has rows, but fall
+     back to all of them when it doesn't - otherwise a day with no template
+     leaves nothing selectable. */
+  const scheduledPhysicians =
+    scheduleDate === form.appointmentDate && scheduleRows.length > 0
+      ? physicians.filter((physician) =>
+          scheduleRows.some((row) => {
+            if (row.PhysicianID) return row.PhysicianID === physician.PhysicianID;
+            const sameName =
+              row.PhysicianName.trim().toLowerCase() === physician.FullName.trim().toLowerCase();
+            const sameSpecialization =
+              !row.SpecializationName ||
+              row.SpecializationName.trim().toLowerCase() ===
+                (physician.SpecializationName ?? '').trim().toLowerCase();
+            return sameName && sameSpecialization;
+          }),
+        )
+      : physicians;
+
+  const statusOptions = [...new Set(appointments.map((appointment) => appointment.StatusCode))].sort();
+  const normalizedSearch = searchTerm.trim().toLowerCase();
+  const filteredAppointments = appointments.filter((appointment) => {
+      const matchesSearch = !normalizedSearch || [
+        appointment.AppointmentNo,
+        appointment.PatientCode,
+        appointment.PatientName,
+        appointment.PhysicianName,
+        appointment.ReasonForVisit ?? '',
+        appointment.StatusCode.replace(/_/g, ' '),
+      ].some((value) => value.toLowerCase().includes(normalizedSearch));
+      const matchesStatus = !statusFilter || appointment.StatusCode === statusFilter;
+      const matchesDate = !dateFilter || appointment.AppointmentDate.slice(0, 10) === dateFilter;
+      return matchesSearch && matchesStatus && matchesDate;
+  });
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
@@ -171,6 +215,35 @@ export default function AppointmentsPage() {
     }
   }
 
+      async function handleCheckIn(appointmentId: string) {
+    if (checkingInId) return;
+    setCheckingInId(appointmentId);
+    setError(null);
+    setNotice(null);
+
+    try {
+      await apiFetch(`/appointments/${appointmentId}/check-in`, { method: 'POST' });
+
+      /* Update the row in place. Refetching here sets busy, which unmounts the
+         table, and the follow-up GET can return before the write is visible. */
+      setAppointments((rows) =>
+        rows.map((r) =>
+          r.AppointmentID === appointmentId ? { ...r, StatusCode: 'CHECKED_IN' } : r,
+        ),
+      );
+      setNotice('Patient checked in successfully.');
+    } catch (err) {
+      if (err instanceof ApiError) {
+        const detail = (err.payload as { detail?: string } | undefined)?.detail;
+        setError(detail ?? 'Could not check in this appointment.');
+      } else {
+        setError('Could not reach the clinic service.');
+      }
+    } finally {
+      setCheckingInId(null);
+    }
+  }
+
   if (loading || !user || user.mustChangePassword) {
     return <p className={styles.loading}>Loading…</p>;
   }
@@ -181,7 +254,7 @@ export default function AppointmentsPage() {
         <header className={styles.head}>
           <div>
             <h1>Appointments</h1>
-            <p>{appointments.length} scheduled visit{appointments.length === 1 ? '' : 's'}</p>
+            <p>Showing {filteredAppointments.length} of {appointments.length} scheduled appointments</p>
           </div>
           <button type="button" className={styles.secondary} onClick={() => router.push('/dashboard')}>
             ← Back to dashboard
@@ -240,7 +313,7 @@ export default function AppointmentsPage() {
                   name="physicianId"
                   value={form.physicianId}
                   onChange={setField('physicianId')}
-                  disabled={!form.appointmentDate || scheduleLoading || Boolean(scheduleError) || scheduledPhysicians.length === 0}
+                  disabled={!form.appointmentDate || scheduleLoading || scheduledPhysicians.length === 0}
                   required
                 >
                   <option value="">
@@ -248,11 +321,9 @@ export default function AppointmentsPage() {
                       ? 'Select a date first'
                       : scheduleLoading
                         ? 'Checking physician schedule…'
-                        : scheduleError
-                          ? 'Schedule unavailable'
-                          : scheduledPhysicians.length === 0
-                            ? 'No physicians scheduled on this date'
-                            : 'Select physician'}
+                        : scheduledPhysicians.length === 0
+                          ? 'No physicians available'
+                          : 'Select physician'}
                   </option>
                   {scheduledPhysicians.map((doc, index) => (
                     <option key={`${doc.PhysicianID}-${index}`} value={doc.PhysicianID}>
@@ -341,32 +412,99 @@ export default function AppointmentsPage() {
 
         <section className={styles.card} aria-labelledby="appointments-list-heading">
           <h2 id="appointments-list-heading" className={styles.sectionTitle}>Scheduled appointments</h2>
+          <div className={styles.filterBar}>
+            <label className={styles.filterControl}>
+              <span>Search</span>
+              <input
+                type="search"
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                placeholder="Patient, physician, or appointment…"
+              />
+            </label>
+            <label className={styles.filterControl}>
+              <span>Status</span>
+              <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
+                <option value="">All statuses</option>
+                {statusOptions.map((status) => (
+                  <option key={status} value={status}>{status.replace(/_/g, ' ')}</option>
+                ))}
+              </select>
+            </label>
+            <label className={styles.filterControl}>
+              <span>Date</span>
+              <input
+                type="date"
+                value={dateFilter}
+                onChange={(event) => setDateFilter(event.target.value)}
+              />
+            </label>
+            {(searchTerm || statusFilter || dateFilter) && (
+              <button
+                type="button"
+                className={styles.secondary}
+                onClick={() => {
+                  setSearchTerm('');
+                  setStatusFilter('');
+                  setDateFilter('');
+                }}
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
           {busy ? (
             <p className={styles.muted}>Loading…</p>
           ) : appointments.length === 0 ? (
             <p className={styles.muted}>No appointments found.</p>
+          ) : filteredAppointments.length === 0 ? (
+            <p className={styles.muted}>No appointments match your filters.</p>
           ) : (
             <div className={styles.tableWrap}>
               <table className={styles.table}>
                 <thead>
                   <tr>
                     <th>No.</th>
+                    <th>Date</th>
                     <th>Time</th>
                     <th>Patient</th>
                     <th>Physician</th>
                     <th>Reason</th>
                     <th>Status</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {appointments.map((row) => (
+                  {filteredAppointments.map((row) => (
                     <tr key={row.AppointmentID}>
                       <td>{row.AppointmentNo}</td>
-                      <td>{row.StartTime ? row.StartTime.slice(0, 5) : 'Any time'}</td>
+                      <td>{row.AppointmentDate.slice(0, 10)}</td>
+                      <td>{row.StartTime ? formatTime(row.StartTime) : 'Any time'}</td>
                       <td>{row.PatientName} ({row.PatientCode})</td>
                       <td>{row.PhysicianName}</td>
                       <td>{row.ReasonForVisit || '—'}</td>
                       <td>{row.StatusCode.replace(/_/g, ' ').toLowerCase()}</td>
+                      <td>
+                        {row.StatusCode === 'CHECKED_IN' && (
+                          <button
+                            type="button"
+                            className={styles.actionBtn}
+                            onClick={() => router.push(`/encounters/new?appointment=${row.AppointmentID}`)}
+                          >
+                            Start consultation
+                          </button>
+                        )}
+                        {!['CHECKED_IN', 'COMPLETED', 'CANCELLED', 'NO_SHOW'].includes(row.StatusCode) && (
+                          <button
+                            type="button"
+                            className={styles.actionBtn}
+                            onClick={() => void handleCheckIn(row.AppointmentID)}
+                            disabled={checkingInId !== null}
+                          >
+                            {checkingInId === row.AppointmentID ? 'Checking in…' : 'Check in'}
+                          </button>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

@@ -19,6 +19,19 @@ await app.register(cors, {
 });
 await app.register(multipart, { limits: { fileSize: 5 * 1024 * 1024, files: 1 } });
 
+/* Check-in and logout POST with no body, while apiFetch always sets
+   Content-Type: application/json. Fastify rejects an empty body otherwise,
+   which reached the page as a 400 with no detail to display. */
+app.addContentTypeParser('application/json', { parseAs: 'string' }, (req, body, done) => {
+  const text = typeof body === 'string' ? body.trim() : '';
+  if (!text) return done(null, {});
+  try {
+    done(null, JSON.parse(text));
+  } catch (err) {
+    done(err as Error, undefined);
+  }
+});
+
 const bearer = (h: unknown): string | null =>
   typeof h === 'string' && h.startsWith('Bearer ') ? h.slice(7) : null;
 
@@ -431,19 +444,55 @@ app.get('/appointments', async (req, reply) => {
       FROM dbo.Appointments a
       JOIN dbo.Patients   p  ON p.PatientID   = a.PatientID
       JOIN dbo.Physicians ph ON ph.PhysicianID = a.PhysicianID
-     WHERE a.AppointmentDate = ISNULL(@Date, CAST(getdate() AS date))
-     ORDER BY CASE WHEN a.StartTime IS NULL THEN 1 ELSE 0 END, a.StartTime, PatientName`);
+     WHERE (@Date IS NOT NULL AND a.AppointmentDate = @Date)
+        OR (@Date IS NULL AND a.AppointmentDate >= CAST(getdate() AS date))
+     ORDER BY a.AppointmentDate DESC,
+              CASE WHEN a.StartTime IS NULL THEN 1 ELSE 0 END,
+              a.StartTime,
+              PatientName`);
 
   return result.recordset;
 });
 
-app.post('/appointments/:id/check-in', async (req, reply) => {
+app.get('/appointments/:id', async (req, reply) => {
   const user = await requireUser(req, reply);
   if (!user) return;
 
   const { id } = req.params as { id: string };
+  const p = await getPool();
+  const r = p.request();
+  r.input('AppointmentID', sql.UniqueIdentifier, id);
+
+  const result = await r.query(`
+    SELECT a.AppointmentID, a.AppointmentNo, a.AppointmentDate, a.StartTime,
+           a.StatusCode, a.PatientID, a.PhysicianID,
+           p.PatientCode,
+           LTRIM(RTRIM(CONCAT(p.LastName, N', ', p.FirstName))) AS PatientName,
+           LTRIM(RTRIM(CONCAT(ph.LastName, N', ', ph.FirstName))) AS PhysicianName
+      FROM dbo.Appointments a
+      JOIN dbo.Patients p ON p.PatientID = a.PatientID
+      JOIN dbo.Physicians ph ON ph.PhysicianID = a.PhysicianID
+     WHERE a.AppointmentID = @AppointmentID`);
+
+  if (!result.recordset[0]) {
+    return reply.code(404).send({
+      error: 'APPOINTMENT_NOT_FOUND',
+      detail: 'This appointment could not be found.',
+    });
+  }
+
+  return result.recordset[0];
+});
+
+app.post('/appointments/:id/check-in', {
+  preHandler: requireRole('CLINIC_ADMIN', 'DOCTOR', 'NURSE', 'HR_OFFICER', 'EMPLOYEE'),
+}, async (req, reply) => {
+  const user = req.user!;
+  const { id } = req.params as { id: string };
 
   try {
+    /* Uses the procedure rather than inline SQL, so a refused check-in returns
+       the procedure's own message instead of a silent zero-row update. */
     const result = await callProcWithOutputs('usp_CheckInAppointment', {
       AppointmentID: id,
       ActorUserID: user.userId,
@@ -463,7 +512,10 @@ app.post('/appointments/:id/check-in', async (req, reply) => {
     return { ok: true };
   } catch (err) {
     req.log.error({ err }, 'Check-in failed');
-    return reply.code(500).send({ error: 'CHECK_IN_FAILED' });
+    return reply.code(500).send({
+      error: 'CHECK_IN_FAILED',
+      detail: 'We could not check in this appointment right now.',
+    });
   }
 });
 
@@ -498,5 +550,187 @@ app.patch('/appointments/:id', {
 
   return { ok: true };
 });
+
+/* ---- Encounters ---- */
+
+app.get('/diagnoses', async (req, reply) => {
+  const user = await requireUser(req, reply);
+  if (!user) return;
+
+  const { term } = req.query as Record<string, string>;
+
+  const p = await getPool();
+  const r = p.request();
+  r.input('Term', sql.NVarChar(100), term ? `%${term}%` : null);
+
+  const result = await r.query(`
+    SELECT TOP (50) DiagnosisID, ICDCode, Description
+      FROM dbo.ICD10Diagnoses
+     WHERE @Term IS NULL OR ICDCode LIKE @Term OR Description LIKE @Term
+     ORDER BY ICDCode`);
+
+  return result.recordset;
+});
+
+app.post('/encounters', {
+  preHandler: requireRole('CLINIC_ADMIN', 'DOCTOR', 'NURSE'),
+}, async (req, reply) => {
+  const user = req.user!;
+  const b = (req.body ?? {}) as Record<string, string>;
+
+  if (!b.patientId || !b.physicianId || !b.chiefComplaint) {
+    return reply.code(400).send({ error: 'MISSING_FIELDS' });
+  }
+
+  try {
+    const result = await callProcWithOutputs('usp_CreateEncounter', {
+      PatientID: b.patientId,
+      PhysicianID: b.physicianId,
+      ChiefComplaint: b.chiefComplaint,
+      AppointmentID: b.appointmentId || null,
+      SystolicBP: b.systolicBP ? Number(b.systolicBP) : null,
+      DiastolicBP: b.diastolicBP ? Number(b.diastolicBP) : null,
+      TemperatureCelsius: b.temperatureCelsius ? Number(b.temperatureCelsius) : null,
+      HeartRateBPM: b.heartRateBPM ? Number(b.heartRateBPM) : null,
+      PrimaryDiagnosisID: b.primaryDiagnosisId || null,
+      ClinicalNotes: b.clinicalNotes || null,
+      ActorUserID: user.userId,
+    }, {
+      EncounterID: sql.UniqueIdentifier,
+      EncounterNo: sql.VarChar(30),
+      Success: sql.Bit,
+      Message: sql.NVarChar(400),
+    }, user.userId);
+
+    const { EncounterID, EncounterNo, Success, Message } = result.outputs;
+    if (Success !== true) {
+      return reply.code(400).send({
+        error: 'ENCOUNTER_FAILED',
+        detail: typeof Message === 'string' ? Message : 'The encounter could not be recorded.',
+      });
+    }
+
+    return reply.code(201).send({ ok: true, EncounterID, EncounterNo });
+  } catch (err) {
+    req.log.error({ err }, 'Encounter creation failed');
+    return reply.code(500).send({
+      error: 'ENCOUNTER_FAILED',
+      detail: 'We could not record this encounter right now. Please try again.',
+    });
+  }
+});
+
+/* ---- Patient chart ---- */
+
+app.get('/patients/:id', async (req, reply) => {
+  const user = await requireUser(req, reply);
+  if (!user) return;
+
+  const { id } = req.params as { id: string };
+
+  const p = await getPool();
+  const r = p.request();
+  r.input('PatientID', sql.UniqueIdentifier, id);
+
+  const result = await r.query(`
+    SELECT p.PatientID, p.PatientCode, p.FirstName, p.MiddleName, p.LastName,
+           p.DateOfBirth, p.Gender, p.ContactNumber, p.Email, p.IsActive,
+           p.StreetAddress, p.BarangayCode, p.BarangayName,
+           p.CityMunicipalityCode, p.CityMunicipalityName,
+           p.ProvinceCode, p.ProvinceName, p.RegionCode, p.RegionName,
+           p.PostalCode, p.AddressLine, p.PhotoArchiveID,
+           DATEDIFF(year, p.DateOfBirth, getdate())
+             - CASE WHEN DATEADD(year, DATEDIFF(year, p.DateOfBirth, getdate()), p.DateOfBirth) > getdate()
+                    THEN 1 ELSE 0 END AS Age,
+           h.BloodType, h.KnownAllergies, h.ChronicConditions, h.FamilyHistory,
+           e.EmployeeNo, e.Department, e.Position, e.EmploymentType,
+           e.DateHired, e.ImmediateSupervisor
+      FROM dbo.Patients p
+      LEFT JOIN dbo.PatientMedicalHistoryHeader h ON h.PatientID = p.PatientID
+      LEFT JOIN dbo.EmployeeProfiles e ON e.PatientID = p.PatientID
+     WHERE p.PatientID = @PatientID`);
+
+  if (result.recordset.length === 0) {
+    return reply.code(404).send({ error: 'NOT_FOUND' });
+  }
+  return result.recordset[0];
+});
+
+app.get('/patients/:id/encounters', async (req, reply) => {
+  const user = await requireUser(req, reply);
+  if (!user) return;
+
+  const { id } = req.params as { id: string };
+
+  const p = await getPool();
+  const r = p.request();
+  r.input('PatientID', sql.UniqueIdentifier, id);
+
+  const result = await r.query(`
+    SELECT e.EncounterID, e.EncounterNo, e.EncounterDate,
+           e.SystolicBP, e.DiastolicBP, e.TemperatureCelsius, e.HeartRateBPM,
+           e.ChiefComplaint, e.ClinicalNotes, e.StatusCode,
+           LTRIM(RTRIM(CONCAT(ph.LastName, N', ', ph.FirstName))) AS PhysicianName,
+           icd.ICDCode, icd.Description AS Diagnosis
+      FROM dbo.PatientEncounters e
+      JOIN dbo.Physicians ph ON ph.PhysicianID = e.PhysicianID
+      LEFT JOIN dbo.ICD10Diagnoses icd ON icd.DiagnosisID = e.PrimaryDiagnosisID
+     WHERE e.PatientID = @PatientID
+     ORDER BY e.EncounterDate DESC`);
+
+  return result.recordset;
+});
+
+app.get('/patients/:id/prescriptions', async (req, reply) => {
+  const user = await requireUser(req, reply);
+  if (!user) return;
+
+  const { id } = req.params as { id: string };
+
+  const p = await getPool();
+  const r = p.request();
+  r.input('PatientID', sql.UniqueIdentifier, id);
+
+  const result = await r.query(`
+    SELECT pr.PrescriptionNo, pr.PrescriptionDate, pr.StatusCode,
+           pi.PrescriptionItemID, pi.DrugName, pi.Dosage, pi.Frequency,
+           pi.DurationDays, pi.Instructions,
+           pi.IsDispensed, pi.QuantityDispensed, pi.IsStockLinked
+      FROM dbo.Prescriptions pr
+      JOIN dbo.PrescriptionItems pi ON pi.PrescriptionID = pr.PrescriptionID
+      JOIN dbo.PatientEncounters e ON e.EncounterID = pr.EncounterID
+     WHERE e.PatientID = @PatientID
+     ORDER BY pr.PrescriptionDate DESC, pi.DrugName`);
+
+  return result.recordset;
+});
+
+/* Streams the stored photograph straight from DocumentArchive.FileContent,
+   so the chart shows the picture without a separate file store. */
+app.get('/patients/:id/photo', async (req, reply) => {
+  const user = await requireUser(req, reply);
+  if (!user) return;
+
+  const { id } = req.params as { id: string };
+
+  const p = await getPool();
+  const r = p.request();
+  r.input('PatientID', sql.UniqueIdentifier, id);
+
+  const result = await r.query<{ FileContent: Buffer; ContentType: string }>(`
+    SELECT d.FileContent, d.ContentType
+      FROM dbo.Patients p
+      JOIN dbo.DocumentArchive d ON d.DocumentArchiveID = p.PhotoArchiveID
+     WHERE p.PatientID = @PatientID AND d.IsCurrent = 1`);
+
+  const row = result.recordset[0];
+  if (!row?.FileContent) return reply.code(404).send({ error: 'NO_PHOTO' });
+
+  return reply
+    .header('Content-Type', row.ContentType || 'image/jpeg')
+    .header('Cache-Control', 'private, max-age=300')
+    .send(row.FileContent);
+});
+
 
 await app.listen({ port: Number(process.env.PORT ?? 3001), host: '0.0.0.0' });
